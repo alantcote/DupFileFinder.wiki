@@ -1,4 +1,4 @@
-# Welcome to the FindDuplicates wiki!
+# Welcome to the DupFileFinder wiki!
 
 ## Features and observations:
 
