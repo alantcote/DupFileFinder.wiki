@@ -11,3 +11,5 @@ Switching to JavaFX would be a nearly complete rewrite.
 * The overall progress bar does an inadequate job of recognizing the varying phase durations. There's an [issue](https://github.com/alantcote/FindDuplicates/issues/1) around this.
 * Would bigger buffers speed things up?
 * Starting a new scan after one has been completed may not work properly, for definitions of properly.
+* The Help-Usage popup content is [here](DupFileFinder Usage).
+
