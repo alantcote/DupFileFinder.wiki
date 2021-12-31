@@ -1,0 +1,13 @@
+# Potential Rewrite Design Speculation
+
+## The starting thought
+
+The stimulus for this speculation is the desire to use [JavaFX](https://openjfx.io/) instead of Swing for the GUI and to try a new architecture that may yield performance improvements. For more performance improvement, most of the work could use [Path](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html) objects instead of [File](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html) objects to represent the files being processed. Path provides some advantages, especially when it comes to traversing directory subtrees.
+
+## Basic architectural ideas
+
+The real work (ignoring, for the moment, the GUI) would be done in threads. Granted, the old design used threads, but it used them very differently. Instead of going into detail about the old design, let's focus on the new scheme. Some of the terms are reused, but the meanings are somewhat different. Important structural elements include . . .
+
+* **Phase** A component that performs a particular kind of work. One or more threads may be used to accomplish the Phase's work, and each such [thread](https://openjfx.io/javadoc/17/javafx.graphics/javafx/concurrent/Task.html) performs the same kind of work in a given Phase. The number of threads used in a Phase may vary from Phase to Phase and may require tuning for optimal performance.
+* **Queue** A component that passes objects from producer(s) to consumer(s) in a FIFO order. The Queues in this model could be [LinkedBlockingQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html) objects. The elements in the Queues could be collections of [Path](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Path.html) objects, each representing a set of files that have some quality in common.
+* **Pipeline** A component comprised of Phases and Queues, arranged in a defined sequence. The Pipeline would begin with a Queue, with content produced by the GUI to provide the collection of directory subtrees chosen for examination. Thereafter, the Pipeline would be comprised of alternating Phases and Queues, all operating in parallel, and ending with one last Queue with contents representing groups of filesystem objects with identical content, which would be consumed by the GUI for presentation to the user. The Phases involved would be, in order, a Subtree Search Phase, a Group By Size Phase, a Group By Content Phase, and a Matching Subtree Identification Phase. Phases involved in the Pipeline should be started from back to front, to ensure that there's always a consumer for material moving through a Queue.
